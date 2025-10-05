@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Dataset - {{ dataset.name }} - Data Analyst Agent{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h3><i class="fas fa-exclamation-triangle me-2"></i>Confirmar Eliminación</h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-warning me-2"></i>
+                    <strong>¡Atención!</strong> Esta acción no se puede deshacer.
+                </div>
+                
+                <p>¿Estás seguro de que quieres eliminar el dataset <strong>"{{ dataset.name }}"</strong>?</p>
+                
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h6>Información del dataset:</h6>
+                        <ul class="list-unstyled mb-0">
+                            <li><strong>Tipo:</strong> {{ dataset.file_type|upper }}</li>
+                            <li><strong>Filas:</strong> {{ dataset.row_count|default:"N/A" }}</li>
+                            <li><strong>Columnas:</strong> {{ dataset.column_count|default:"N/A" }}</li>
+                            <li><strong>Subido:</strong> {{ dataset.uploaded_at|date:"d/m/Y H:i" }}</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <p class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        También se eliminarán todas las conversaciones y análisis asociados a este dataset.
+                    </p>
+                </div>
+            </div>
+            <div class="card-footer">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'data_analyst:dataset_detail' dataset.id %}" 
+                           class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left me-1"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i>Eliminar Dataset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

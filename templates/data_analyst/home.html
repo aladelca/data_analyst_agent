@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio - Data Analyst Agent{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-chart-line me-2"></i>Mis Datasets</h1>
+            <a href="{% url 'data_analyst:upload_dataset' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Subir Nuevo Dataset
+            </a>
+        </div>
+
+        {% if datasets %}
+            <div class="row">
+                {% for dataset in datasets %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card dataset-card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-database me-2"></i>{{ dataset.name }}
+                            </h5>
+                            <span class="badge bg-{% if dataset.file_type == 'csv' %}success{% else %}info{% endif %}">
+                                {{ dataset.file_type|upper }}
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            {% if dataset.description %}
+                                <p class="card-text">{{ dataset.description|truncatewords:20 }}</p>
+                            {% endif %}
+                            <div class="row text-center mb-3">
+                                <div class="col-6">
+                                    <small class="text-muted">Filas</small>
+                                    <div class="fw-bold">{{ dataset.row_count|default:"N/A" }}</div>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Columnas</small>
+                                    <div class="fw-bold">{{ dataset.column_count|default:"N/A" }}</div>
+                                </div>
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>
+                                Subido el {{ dataset.uploaded_at|date:"d/m/Y H:i" }}
+                            </small>
+                        </div>
+                        <div class="card-footer">
+                            <div class="btn-group w-100" role="group">
+                                <a href="{% url 'data_analyst:dataset_detail' dataset.id %}" 
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>Ver
+                                </a>
+                                <a href="{% url 'data_analyst:start_conversation' dataset.id %}" 
+                                   class="btn btn-primary btn-sm">
+                                    <i class="fas fa-comments me-1"></i>Chatear
+                                </a>
+                                <a href="{% url 'data_analyst:analysis_history' dataset.id %}" 
+                                   class="btn btn-outline-info btn-sm">
+                                    <i class="fas fa-chart-bar me-1"></i>Análisis
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-database fa-5x text-muted mb-4"></i>
+                <h3 class="text-muted">No tienes datasets cargados</h3>
+                <p class="text-muted">Sube tu primer dataset para comenzar a analizar datos con nuestro agente inteligente.</p>
+                <a href="{% url 'data_analyst:upload_dataset' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-upload me-2"></i>Subir Primer Dataset
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if recent_conversations %}
+<div class="row mt-5">
+    <div class="col-12">
+        <h3><i class="fas fa-history me-2"></i>Conversaciones Recientes</h3>
+        <div class="list-group">
+            {% for conversation in recent_conversations %}
+            <a href="{% url 'data_analyst:chat' conversation.id %}" 
+               class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">{{ conversation.title }}</h5>
+                    <small>{{ conversation.created_at|date:"d/m/Y H:i" }}</small>
+                </div>
+                <p class="mb-1">{{ conversation.dataset.name }}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ dataset.name }} - Data Analyst Agent{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-database me-2"></i>{{ dataset.name }}</h1>
+            <div class="btn-group">
+                <a href="{% url 'data_analyst:start_conversation' dataset.id %}" class="btn btn-primary">
+                    <i class="fas fa-comments me-2"></i>Chatear con el Agente
+                </a>
+                <a href="{% url 'data_analyst:analysis_history' dataset.id %}" class="btn btn-outline-info">
+                    <i class="fas fa-chart-bar me-2"></i>Ver Análisis
+                </a>
+                <a href="{% url 'data_analyst:delete_dataset' dataset.id %}" class="btn btn-outline-danger">
+                    <i class="fas fa-trash me-2"></i>Eliminar
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-info-circle me-2"></i>Información del Dataset</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Detalles Generales</h6>
+                                <ul class="list-unstyled">
+                                    <li><strong>Tipo de archivo:</strong> 
+                                        <span class="badge bg-{% if dataset.file_type == 'csv' %}success{% else %}info{% endif %}">
+                                            {{ dataset.file_type|upper }}
+                                        </span>
+                                    </li>
+                                    <li><strong>Número de filas:</strong> {{ dataset.row_count|default:"N/A" }}</li>
+                                    <li><strong>Número de columnas:</strong> {{ dataset.column_count|default:"N/A" }}</li>
+                                    <li><strong>Subido por:</strong> {{ dataset.uploaded_by.username }}</li>
+                                    <li><strong>Fecha de carga:</strong> {{ dataset.uploaded_at|date:"d/m/Y H:i" }}</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Archivo</h6>
+                                <ul class="list-unstyled">
+                                    <li><strong>Nombre del archivo:</strong> {{ dataset.file.name|split:"/"|last }}</li>
+                                    <li><strong>Tamaño:</strong> {{ dataset.file.size|filesizeformat }}</li>
+                                    <li>
+                                        <a href="{{ dataset.file.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                            <i class="fas fa-download me-1"></i>Descargar
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        {% if dataset.description %}
+                        <hr>
+                        <h6>Descripción</h6>
+                        <p>{{ dataset.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-pie me-2"></i>Estadísticas</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="border rounded p-3 mb-3">
+                                    <i class="fas fa-table fa-2x text-primary mb-2"></i>
+                                    <h4>{{ dataset.row_count|default:"N/A" }}</h4>
+                                    <small class="text-muted">Filas</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-3 mb-3">
+                                    <i class="fas fa-columns fa-2x text-info mb-2"></i>
+                                    <h4>{{ dataset.column_count|default:"N/A" }}</h4>
+                                    <small class="text-muted">Columnas</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5><i class="fas fa-robot me-2"></i>Acciones Rápidas</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'data_analyst:start_conversation' dataset.id %}" 
+                               class="btn btn-primary">
+                                <i class="fas fa-comments me-2"></i>Iniciar Conversación
+                            </a>
+                            <a href="{% url 'data_analyst:analysis_history' dataset.id %}" 
+                               class="btn btn-outline-info">
+                                <i class="fas fa-chart-bar me-2"></i>Ver Análisis Previos
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if conversations %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-history me-2"></i>Conversaciones Anteriores</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            {% for conversation in conversations %}
+                            <a href="{% url 'data_analyst:chat' conversation.id %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ conversation.title }}</h6>
+                                    <small>{{ conversation.created_at|date:"d/m/Y H:i" }}</small>
+                                </div>
+                                <p class="mb-1">
+                                    <i class="fas fa-comment me-1"></i>
+                                    {{ conversation.messages.count }} mensajes
+                                </p>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
